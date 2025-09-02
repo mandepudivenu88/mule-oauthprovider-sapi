@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+    <http:listener-config name="api-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <apikit:config outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" doc:name="Router" doc:id="8710a51e-94d5-4f26-8abf-a97a588fa6cd" name="Router" api="api.raml" >
+		<apikit:flow-mappings>
+			<apikit:flow-mapping resource="/token" action="post" flow-ref="post:\token:api-config" />
+			<apikit:flow-mapping resource="/client" action="post" flow-ref="post:\client:api-config" />
+			<apikit:flow-mapping resource="/client" action="delete" flow-ref="delete:\client:api-config" />
+			<apikit:flow-mapping resource="/ping" action="get" flow-ref="get:\ping:api-config" />
+			<apikit:flow-mapping resource="/validate" action="get" flow-ref="get:\validate:api-config" />
+
+		</apikit:flow-mappings>
+
+	</apikit:config>
+	<flow name="api-main" doc:id="7e51a1b8-1b69-4b50-9c28-50d471656c16" >
+		<http:listener doc:name="Listener" doc:id="9aa56049-7187-4152-8e0e-f0930fa0d24d" config-ref="HTTP_LISTENER_CONFIG" path="/*"/>
+		<ee:transform doc:name="DW: vhttpHeaders" doc:id="163fd261-496e-4d82-a399-ec8c98fbeb2c" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="vhttpHeaders" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	
+    "sourceSystem" : if(!isBlank(attributes.headers.client_name)) attributes.headers.client_name else Mule::p('api.sourceSystem'),
+    "sourceChannel" : attributes.scheme,
+     "requestURI" : attributes.requestUri,
+    "transactionDomain" : Mule::p('api.transactionDomain'),
+	"correlationId" : correlationId,
+	"transactionId": if(!isBlank(attributes.headers.client_id)) attributes.headers.client_id else uuid()
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<apikit:router doc:name="APIkit Router" doc:id="9b9287ad-7b3e-4bf4-b8ea-807504d76a58" config-ref="Router"/>
+	</flow>
+	<flow name="delete:\client:api-config">
+        <flow-ref doc:name="FR : Call Delete Client Flow" doc:id="b0f18f9b-2115-4bf7-9dd1-853968244bf5" name="mf-delete-client" />
+    </flow>
+    <flow name="get:\ping:api-config">
+        <ee:transform xsi:schemaLocation="http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  status: "alive",
+  application: p('api.apiCategory'),
+  env: p('mule.env'),
+  version: p('api.version'),
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+    <flow name="post:\client:api-config">
+        <flow-ref doc:name="FR: Call Register Client Flow" doc:id="a3925be0-32a3-4058-9855-f485d7a02f89" name="mf-register-client" />
+    </flow>
+    <flow name="post:\token:api-config">
+        <flow-ref doc:name="FR: Get Token Flow" doc:id="8511e614-6cd9-4da2-9843-886c55429890" name="mf-register-client" />
+    </flow>
+    <flow name="get:\validate:api-config">
+        <flow-ref doc:name="FR: Call Validate Token Flow" doc:id="d4ccc4c8-bb53-486a-b8a2-7ca1370b7616" name="mf-validate-token" />
+    </flow>
+</mule>

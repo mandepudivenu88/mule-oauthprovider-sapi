@@ -1,0 +1,30 @@
+{
+  "name": "cs-oauthprovider-eapi",
+  "minMuleVersion": "4.4.0",
+  "requiredProduct": "MULE_EE",
+  "classLoaderModelLoaderDescriptor": {
+    "id": "mule",
+    "attributes": {
+      "exportedPackages": [],
+      "exportedResources": [
+        "log4j2.xml",
+        "external-oauth-provider-common-config-beans.xml",
+        "auth.html"
+      ]
+    }
+  },
+  "redeploymentEnabled": true,
+  "bundleDescriptorLoader": {
+    "id": "mule",
+    "attributes": {}
+  },
+  "configs": [
+    "global.xml",
+    "error-handler.xml",
+    "router.xml",
+    "implementation/post-register-client.xml",
+    "implementation/post-introspect-client-token.xml",
+    "implementation/schedule-auto-create-registeredclients.xml",
+    "implementation/delete-clients.xml"
+  ]
+}

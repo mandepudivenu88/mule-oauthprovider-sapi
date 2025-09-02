@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<flow name="mf-schedule-auto-create-registeredclientsFlow" doc:id="07a3403d-5595-4dc6-94e6-67708dbc0f22" >
+		<scheduler doc:name="Scheduler" doc:id="3e8e1b3d-e40e-48ce-aea9-e285c81a780a" >
+			<scheduling-strategy >
+				<fixed-frequency frequency="${OAuth2.scheduler.frequency}" startDelay="${OAuth2.scheduler.startDelay}"/>
+			</scheduling-strategy>
+		</scheduler>
+		                <ee:transform doc:name="DW: Transform Headers" doc:id="3af9ab57-3a32-4fa2-b067-0395c51cb9a3">
+            <ee:message />
+            <ee:variables>
+                <ee:set-variable variableName="vhttpHeaders"><![CDATA[%dw 2.0
+output application/json
+---
+{
+	sourceSystem: Mule::p('api.client_name'),
+	sourceChannel: "Scheduler",
+	transactionId: uuid(),
+	correlationId: uuid()
+}]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+		<json-logger:logger doc:name="START-Started Auto Create Registered Clients" doc:id="506af6dc-9b3a-41ac-8a69-22fa340694d7" config-ref="JSON_Logger_Config" message="Started Auto Create Registered Clients" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="#[vars.vhttpHeaders.transactionId]">
+			<json-logger:content ><![CDATA[#[import modules::JSONLoggerModule
+output application/json
+var vLogData ={
+
+		"apiCatergory": Mule::p('api.apiCategory'),
+		"apiComponentName": "schedule-auto-create-registeredclients",
+		"transactionDomain": Mule::p('api.transactionDomain'),
+		"transactionType": "Auto create registered clients",
+		"sourceSystem": "",
+		"sourceChannel": "Mule Scheduler",
+}
+---
+
+JSONLoggerModule::stringifyNonJSON(vLogData)]]]></json-logger:content>
+		</json-logger:logger>
+		<os:retrieve-all doc:name="Retrieve all" doc:id="686aecb0-5b79-4cd6-98c3-13a791d16086" objectStore="clientObjectStore"/>
+		<json-logger:logger doc:name="DEBUG-Retrieve all" doc:id="d992188d-ef2c-4256-ba98-3d22c9e9f2b6" config-ref="JSON_Logger_ConfigDebug" message="Response from Object store" tracePoint="AFTER_REQUEST" priority="DEBUG" correlationId="#[vars.vhttpHeaders.transactionId]" transactionId="#[vars.vhttpHeaders.transactionId]">
+			<json-logger:content ><![CDATA[#[import modules::JSONLoggerModule output application/json ---
+{
+    payload: JSONLoggerModule::stringifyNonJSON(payload) 
+}]]]></json-logger:content>
+		</json-logger:logger>
+		<foreach doc:name="For Each" doc:id="2003af8d-658e-4a17-9c5c-ae48a8c10c21" rootMessageVariableName="clients" collection="#[dw::core::Objects::entrySet(payload)]">
+						<ee:transform doc:name="Transform Message" doc:id="49e79fd0-e464-404a-9847-5b6058e475c6" >
+				<ee:message >
+					<ee:set-attributes ><![CDATA[%dw 2.0
+output application/java
+---
+"headers" : {
+	    "client_id" : payload..clientId[0],
+	    "client_secret": payload..secret[0],
+	    "client_name": payload..clientName[0]
+}]]></ee:set-attributes>
+				</ee:message>
+			</ee:transform>
+			<flow-ref doc:name="createClientFlow" doc:id="2e582589-f11d-4d3f-989d-072f8a8f01cb" name="mf-register-client"/>
+		</foreach>
+		<json-logger:logger doc:name="END -Auto Create Registered Clients" doc:id="ac1e52b9-74b4-4158-a7e8-4dbb421ddc7a" config-ref="JSON_Logger_Config" message="Ended Auto Create Registered Clients" tracePoint="END" correlationId="#[vars.vhttpHeaders.transactionId]" transactionId="#[vars.vhttpHeaders.transactionId]">
+		</json-logger:logger>
+		<error-handler ref="error-handler" />
+	
+</flow>
+</mule>

@@ -1,0 +1,83 @@
+#%RAML 1.0
+title: Gateway OAuth Provider API
+description: This API will act as OAuth provider for CCM Anypoint Platform for Authorizing the requests and actions that will be performed on Experience API's or any external facing API's
+version: 1.0.0
+ 
+protocols: [HTTP, HTTPS]
+
+baseUri: https://{baseURL}/oauthprovider-api/v1/
+baseUriParameters:
+  baseURL:
+    description: Use the below baseURL's for each specific env. Prod does not include the environment in the baseURL.
+    enum:
+      - api.ccmllc.com/ccmllc/exp
+
+traits:
+  OAuthHeaders: !include traits/headers.raml
+  
+
+documentation:
+  - !include documentation/documentation.raml
+
+uses:
+  CCMCommonLib : exchange_modules/e2363cb6-ecad-4510-b65e-9b866a667813/ccmcommonlibrary/1.0.1/CCMCommonLibrary.raml
+
+/ping:
+  displayName: ping
+  description: Checks if this API is alive on CloudHub, and returns a 200 status OK with "alive" message if the API call succeeds.
+  is: [CCMCommonLib.CommonErrorTrait]
+  type: CCMCommonLib.CommonPingRT
+
+/client:
+  description: This resource exposes services for OAuth Client Registeration and management
+  post:
+    is: [CCMCommonLib.CommonErrorTrait,CCMCommonLib.CommonAuthorizationTrait, OAuthHeaders]
+    description: This resource will register client for OAuth policy
+    responses:
+      200:
+        description: Success Response will be client_id and status of the call
+        body:
+          application/json: !include examples/client-registration-response.json
+  delete:
+    description: This resource will unregister existing client
+    headers:
+      client_id:
+        description: This field is client ID that is needed for registration.This can be obtained from Asset access from Exchange
+        required: true
+        example: wJGAQPKgRX2EojHChJCTTFt/zSW8mUABS6WZxTueSSUGWGys40  
+    responses:
+      200:
+        description: Success Response will be client Id and status of the call
+        body:
+          application/json: !include examples/delete-client-response.json
+
+      
+/token:
+  description: This resource exposes services to get OAuth Token for registered clients
+  is: [CCMCommonLib.CommonErrorPluginTrait, CCMCommonLib.CommonAuthorizationTrait,OAuthHeaders]
+  post:
+    description: This resource will post log object
+    headers:
+      grant_type:
+        description: OAuth grant type determines the exact sequence of steps that are involved in the OAuth process. Currently API Only uses client credentials grant type
+        required: true
+        enum:
+          - CLIENT_CREDENTIALS
+    responses:
+      200:
+        description: Success Response will return access_token
+        body:
+          application/json: !include examples/token-response.json
+  
+/validate:
+  description: This resource exposes services to introspect OAuth Token for registered clients
+  is: [CCMCommonLib.CommonErrorPluginTrait]
+  securedBy:
+    - CCMCommonLib.OauthSecurityScheme
+  get:
+    description: This resource will post log object 
+    responses:
+      200:
+        description: Success Response will validate  access_token and returns expiration time, scope and client_id
+        body:
+          application/json: !include examples/token-validation-response.json

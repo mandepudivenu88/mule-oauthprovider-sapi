@@ -1,0 +1,50 @@
+http:
+  host: "0.0.0.0"
+  port: "8081"
+  private:
+    host: "0.0.0.0"
+    port: "8091"
+    
+api:
+  apiCategory: "Common OAuth Gateway API"
+  name: ${project.artifactId}
+  version: ${project.version}
+  transactionDomain: "OAuth"
+  sourceSystem: "mulesoft"
+  autoDiscoveryId: "18168144"
+
+mule:
+  env: production
+
+json:
+  logger:
+    application:
+      name: ${project.name}
+      version: ${project.version}
+    disabledFields: "content" 
+    debug:
+      disabledFields: "content"
+    
+OAuth2:
+  createClient:
+    listenerPath: "/client"
+    redirectURI: "testapi.torrid.com"
+  validateClient:
+    listenerPath: "/validate"
+  token:
+    listenerPath: "/token"
+  deleteClient:
+    listenerPath: "/client"
+  providerConfig:
+    clientValidation:
+      duration: "600"
+      maxFailureCount: "5"
+    tokenttl: "86400"
+    supportedGrantTypes: "CLIENT_CREDENTIALS"
+    scopes: "READ"
+  scheduler:
+    frequency: "2400000"
+    startDelay: "100000"
+    
+    
+    

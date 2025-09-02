@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider" xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="mf-delete-client" doc:id="418200d0-494f-4dc6-89cb-c319cfbf9f13" >
+		<json-logger:logger doc:name="START -Started Delete Client" doc:id="4c9dd336-7cf8-488d-ac54-d3ad6f2f1c52" config-ref="JSON_Logger_Config" message="Started Delete Client flow" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="#[vars.vhttpHeaders.transactionId]" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<oauth2-provider:delete-client doc:name="Delete client" doc:id="f35db571-4bd2-4f1d-8d2b-25e8a16352f2" config-ref="OAUTH_PROVIDER_CONFIG" clientId="#[attributes.headers.client_id]"/>
+		<json-logger:logger doc:name="DEBUG- Delete Client" doc:id="e2dcb08a-183b-4408-aa0c-fb7ddc85a5a4" config-ref="JSON_Logger_ConfigDebug" message="Response from Delete client  " tracePoint="AFTER_REQUEST" priority="DEBUG" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="#[vars.vhttpHeaders.transactionId]" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<ee:transform doc:name="DW: Response Payload" doc:id="271857eb-507f-489d-bd4a-94515b61cbdd" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+"client_id":  attributes.headers.client_id,
+ "status" : "unregistered successfully"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="END -Delete Client" doc:id="4179f694-1209-4e2c-8c23-12eeff4b70b9" config-ref="JSON_Logger_Config" message="Ended Delete Client" tracePoint="END" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="vars.vhttpHeaders.transactionId" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<error-handler ref="error-handler" />
+	
+</flow></mule>

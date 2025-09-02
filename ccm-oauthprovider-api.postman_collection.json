@@ -1,0 +1,204 @@
+{
+	"info": {
+		"_postman_id": "6095e232-df6b-4b0f-829b-dc960e2f5181",
+		"name": "ccm-oauthprovider-api",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "getToken",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							" pm.response.to.have.status(200);\r",
+							"});\r",
+							"pm.test(\"Your test name\", function () {\r",
+							" var jsonData = pm.response.json();\r",
+							" var token = jsonData.access_token;\r",
+							" pm.globals.set(\"access_token\",token)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "client_id",
+						"value": "wJGAQPKgRX2EojHChJCTTFt/zSW8mUABS6WZxTueSSUGWGys40kirk",
+						"type": "text"
+					},
+					{
+						"key": "client_secret",
+						"value": "74TYWKHSTvdgDnHyuYqTqzj0a8ib9igJQLwgoajI4u5nqrHl4MFfUcwMJmtdTZMtVHPCFydMbRw78Q/4evMV6ELk52vwn8q1H3TXYv2lug+G3Ql2Nmkirk",
+						"type": "text"
+					},
+					{
+						"key": "scope",
+						"value": "READ",
+						"type": "text"
+					},
+					{
+						"key": "client_name",
+						"value": "postman",
+						"type": "text"
+					},
+					{
+						"key": "grant_type",
+						"value": "CLIENT_CREDENTIALS",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}token",
+					"host": [
+						"{{host}}token"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "introspectToken",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () {\r",
+							" pm.response.to.have.status(200);\r",
+							"});\r",
+							"pm.test(\"Your test name\", function () {\r",
+							" var jsonData = pm.response.json();\r",
+							" var client = jsonData.client_id;\r",
+							" pm.globals.set(\"client_id\",client)\r",
+							"});"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "client_id",
+						"value": "wJGAQPKgRX2EojHChJCTTFt/zSW8mUABS6WZxTueSSUGWGys40JjV",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "client_secret",
+						"value": "74TYWKHSTvdgDnHyuYqTqzj0a8ib9igJQLwgoajI4u5nqrHl4MFfUcwMJmtdTZMtVHPCFydMbRw78Q/4evMV6ELk52vwn8q1H3TXYv2lug+G3Ql2Nmkv4",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "scope",
+						"value": "READ",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "client_name",
+						"value": "venu",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "grant_type",
+						"value": "CLIENT_CREDENTIALS",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{access_token}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}validate",
+					"host": [
+						"{{host}}validate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Register-Client",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "client_id",
+						"value": "wJGAQPKgRX2EojHChJCTTFt/zSW8mUABS6WZxTueSSUGWGys40torrid",
+						"type": "text"
+					},
+					{
+						"key": "client_secret",
+						"value": "74TYWKHSTvdgDnHyuYqTqzj0a8ib9igJQLwgoajI4u5nqrHl4MFfUcwMJmtdTZMtVHPCFydMbRw78Q/4evMV6ELk52vwn8q1H3TXYv2lug+G3Ql2Nmtorrid",
+						"type": "text"
+					},
+					{
+						"key": "scope",
+						"value": "READ",
+						"type": "text"
+					},
+					{
+						"key": "client_name",
+						"value": "postman",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}client",
+					"host": [
+						"{{host}}client"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DeleteClient",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "client_id",
+						"value": "{{client_id}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{host}}client",
+					"host": [
+						"{{host}}client"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "ping",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{host}}ping",
+					"host": [
+						"{{host}}ping"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

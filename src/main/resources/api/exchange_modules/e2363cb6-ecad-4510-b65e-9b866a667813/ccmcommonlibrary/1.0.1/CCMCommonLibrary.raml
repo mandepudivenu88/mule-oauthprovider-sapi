@@ -1,0 +1,57 @@
+#%RAML 1.0 Library
+usage: This is common library needs which should be used across all the API's to import commonly used resources.
+
+types: 
+  CommonErrorType: !include dataTypes/common-error-data-type.raml
+  CommonErrorPluginType: !include dataTypes/common-error-plugin-data-type.raml
+
+traits:
+  CommonAcceptTrait: !include traits/common-accept-trait.raml
+  CommonAuthorizationTrait: !include traits/common-authorization-trait.raml
+  CommonContentTypeTrait: !include traits/common-content-type-trait.raml
+  CommonHeadersTrait: !include traits/common-req-headers-trait.raml
+  CommonBatchHeadersTrait: !include traits/common-batch-headers-trait.raml
+  CommonRespHeadersTrait: !include traits/common-response-headers-trait.raml
+  CommonRespHeaders201Trait: !include traits/common-resp-headers201-trait.raml
+  CommonErrorTrait: !include traits/common-error-trait.raml
+  400: !include traits/common-error400-trait.raml
+  401: !include traits/common-error401-trait.raml
+  404: !include traits/common-error404-trait.raml
+  405: !include traits/common-error405-trait.raml
+  406: !include traits/common-error406-trait.raml
+  408: !include traits/common-error408-trait.raml
+  415: !include traits/common-error415-trait.raml
+  500: !include traits/common-error500-trait.raml
+  501: !include traits/common-error501-trait.raml
+  503: !include traits/common-error503-trait.raml
+  CommonErrorPluginTrait: !include traits/common-error-plugin-trait.raml
+  400ErrorPlugin: !include traits/common-error400-plugin-trait.raml
+  401ErrorPlugin: !include traits/common-error401-plugin-trait.raml
+  404ErrorPlugin: !include traits/common-error404-plugin-trait.raml
+  405ErrorPlugin: !include traits/common-error405-plugin-trait.raml
+  406ErrorPlugin: !include traits/common-error406-plugin-trait.raml
+  408ErrorPlugin: !include traits/common-error408-plugin-trait.raml
+  415ErrorPlugin: !include traits/common-error415-plugin-trait.raml
+  500ErrorPlugin: !include traits/common-error500-plugin-trait.raml
+  501ErrorPlugin: !include traits/common-error501-plugin-trait.raml
+  503ErrorPlugin: !include traits/common-error503-plugin-trait.raml
+  CommonErrorPluginXMLTrait: !include traits/common-error-plugin-trait.raml
+  400ErrorXMLPlugin: !include traits/common-error400-plugin-xml-trait.raml
+  401ErrorXMLPlugin: !include traits/common-error401-plugin-xml-trait.raml
+  404ErrorXMLPlugin: !include traits/common-error404-plugin-xml-trait.raml
+  405ErrorXMLPlugin: !include traits/common-error405-plugin-xml-trait.raml
+  406ErrorXMLPlugin: !include traits/common-error406-plugin-xml-trait.raml
+  408ErrorXMLPlugin: !include traits/common-error408-plugin-xml-trait.raml
+  415ErrorXMLPlugin: !include traits/common-error415-plugin-xml-trait.raml
+  500ErrorXMLPlugin: !include traits/common-error500-plugin-xml-trait.raml
+  501ErrorXMLPlugin: !include traits/common-error501-plugin-xml-trait.raml
+  503ErrorXMLPlugin: !include traits/common-error503-plugin-xml-trait.raml
+
+resourceTypes:
+  CommonPingRT: !include resourceTypes/ping-response-resource-type.raml
+  CommonHealthCheckRT: !include resourceTypes/health-check-response-resource-type.raml
+
+securitySchemes:
+  OauthSecurityScheme: !include securitySchemes/oauth-security-scheme.raml
+  BasicSecurityScheme: !include securitySchemes/basic-security-scheme.raml
+  ClientIdPolicySecurityScheme: !include securitySchemes/clientid-security-scheme.raml

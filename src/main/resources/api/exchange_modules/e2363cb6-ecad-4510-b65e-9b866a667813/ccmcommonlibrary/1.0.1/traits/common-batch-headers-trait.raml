@@ -1,0 +1,39 @@
+#%RAML 1.0 Trait
+
+headers:
+  source_system:
+    description: specifies source system
+    type:  string
+    example: mfcs      
+  source_channel:
+    description: specifies source channel
+    type:  string
+    example: rib-ext
+  request_identifier:
+    description: specifies unique request identifier
+    type:  string
+    example: 1b611860-9aa1-458f-9789-0a30b0630c51
+  correlation_id?:
+    description: specifies correlation between flows
+    type:  string
+    example: 1b611860-9aa1-458f-9789-0a30b0630c51
+  start_index:
+    description: This field is for batch Interfaces/transactions to identify the Start index from the group of records published
+    type: number
+    required: false    
+  end_index:
+    description: This field is for batch Interfaces/ transactions to identify the End index from the group of records published
+    type: number
+    required: false
+  total_count:
+    description: This field is for batch Interfaces/ transactions to identify the total count of the records in the batch.
+    type: number
+    required: false
+  has_more_records:
+    description:  This field is to identify there are more records from the batch of transactions
+    type: boolean
+    required: false
+    default: false
+    example: true    
+
+  

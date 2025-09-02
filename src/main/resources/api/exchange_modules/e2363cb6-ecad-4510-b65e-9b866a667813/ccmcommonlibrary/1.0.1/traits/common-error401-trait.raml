@@ -1,0 +1,33 @@
+#%RAML 1.0 Trait
+
+responses:
+  401:
+    body:
+      application/json:
+        type: CommonErrorType
+        example: !include ../examples/error401-example.raml
+    headers:
+      source_system:
+        description: specifies source system
+        type:  string
+        example: mfcs      
+      source_channel:
+        description: specifies source channel
+        type:  string
+        example: HTTPS
+      request_identifier:
+        description: specifies unique request identifier
+        type:  string
+        example: 1b611860-9aa1-458f-9789-0a30b0630c51
+      correlation_id?:
+        description: specifies correlation between flows
+        type:  string
+        example: 1b611860-9aa1-458f-9789-0a30b0630c51
+      target_system?:
+        description: specifies target system
+        type:  string
+        example: GCP      
+      target_channel?:
+        description: specifies target channel
+        type:  string
+        example: HTTPS

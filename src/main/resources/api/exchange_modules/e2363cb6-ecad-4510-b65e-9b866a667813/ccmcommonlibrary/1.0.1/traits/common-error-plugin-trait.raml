@@ -1,0 +1,61 @@
+#%RAML 1.0 Trait
+
+responses:
+  400:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error400-plugin-example.raml
+  401:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error401-plugin-example.raml
+
+  404:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error404-plugin-example.raml
+
+  405:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error405-plugin-example.raml
+
+  406:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error406-plugin-example.raml
+
+  408:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error408-plugin-example.raml
+
+  415:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error415-plugin-example.raml
+
+  500:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error500-plugin-example.raml
+
+  501:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error501-plugin-example.raml
+         
+  503:
+    body:
+      application/json:
+        type: CommonErrorPluginType
+        example: !include ../examples/error503-plugin-example.raml

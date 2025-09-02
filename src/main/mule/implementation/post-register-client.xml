@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger" xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="mf-register-client" doc:id="1b188921-7d51-4620-8d74-90ba2f9fa7ee" >
+		<json-logger:logger doc:name="START -Started Register Client" doc:id="2a2df238-98ea-4a5d-a8dc-cba9d8eb5fce" config-ref="JSON_Logger_Config" message="Started Register Client" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="#[vars.vhttpHeaders.transactionId]" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<oauth2-provider:create-client doc:name="Create client" doc:id="3e38a719-236f-4ac9-b6e3-6ec43e080bee" config-ref="OAUTH_PROVIDER_CONFIG" clientId="#[attributes.headers.client_id]" type="CONFIDENTIAL" secret="#[attributes.headers.client_secret]" clientName="#[attributes.headers.client_name]" description='#["Mulesoft client applications registration"]' principal='#[""]' redirectUris="#[[Mule::p('OAuth2.createClient.redirectURI')]]" authorizedGrantTypes="#[[Mule::p('OAuth2.providerConfig.supportedGrantTypes')]]" scopes="#[[Mule::p('OAuth2.providerConfig.scopes')]]" />
+		<json-logger:logger doc:name="DEBUG -Create Client" doc:id="ac6226f8-73af-4fb4-8847-5b812b5eec07" config-ref="JSON_Logger_ConfigDebug" message="Response from Create client" tracePoint="AFTER_REQUEST" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="#[vars.vhttpHeaders.transactionId]" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<ee:transform doc:name="DW: Response Payload" doc:id="ff891222-29cb-4036-956d-d38eff2e0e74" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	client_id: attributes.headers.client_id ++ " is registered",
+	status: "registered successfully"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="END -Register Client" doc:id="b2511720-404c-40bd-b9f8-e89a0f32581a" config-ref="JSON_Logger_Config" message="Ended  Register Client" tracePoint="END" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="#[vars.vhttpHeaders.transactionId]" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+			<json-logger:content ><![CDATA[#[import modules::JSONLoggerModule output application/json ---
+{
+	"header": {
+		"apiCatergory": Mule::p('api.apiCategory'),
+		"apiComponentName": "post-register-client",
+		"transaction": {
+			"transactionDomain": Mule::p('api.transactionDomain'),
+			"transactionType": "register-client",
+			"sourceSystem": "",
+			"sourceChannel": "HTTPS",
+			"targetSystem": "SFCC",
+			"targetChannel": "HTTPS",
+			"transactionId": "",
+			"transactionDateTime": now(),
+			"payloadSize": sizeOf(payload),
+			"fileName": "",
+			"dataEncoding": "UTF-8"
+		}
+	}
+	 
+}]]]></json-logger:content>
+		</json-logger:logger>
+		<error-handler ref="error-handler" />
+	
+</flow>
+	</mule>

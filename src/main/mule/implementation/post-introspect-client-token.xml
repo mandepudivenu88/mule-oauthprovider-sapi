@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+	xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+	xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+		<flow name="mf-validate-token">
+		<json-logger:logger doc:name="START -Started Validate Client Token" doc:id="f8d84eee-e84e-4918-a834-57a26604d885" config-ref="JSON_Logger_Config" message="Started Validate Client Token" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="vars.vhttpHeaders.transactionId" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<validation:is-not-null doc:name="Is not null" doc:id="d7d0e006-be41-433d-b1de-00f0c2fe5da6" value="#[attributes.headers['authorization']]" config-ref="Validation_Config" message='#["Authorization header is missing in the request, Please pass valid headers"]'/>
+		<oauth2-provider:validate-token config-ref="OAUTH_PROVIDER_CONFIG" scopes='#[[attributes.headers.scope default "READ"]]'/>
+		<json-logger:logger doc:name="DEBUG- Validate Token" doc:id="ea3dd7f6-7abb-4c93-a075-c2dbd09b4375" config-ref="JSON_Logger_ConfigDebug" message="Response from Validate Token" tracePoint="AFTER_REQUEST" priority="DEBUG" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="vars.vhttpHeaders.transactionId" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<ee:transform doc:name="Send Validation Response" doc:id="acb070c5-c583-4690-962f-1c5a7a1aadcc" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+
+	payload
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<json-logger:logger doc:name="END -Validate Client Token" doc:id="be0dadea-707b-47aa-896f-684fe290edc1" config-ref="JSON_Logger_Config" message="Ended Validate Client Token" tracePoint="END" correlationId="#[vars.vhttpHeaders.correlationId]" transactionId="vars.vhttpHeaders.transactionId" apiEndPoint="#[vars.vhttpHeaders.requestURI]">
+		</json-logger:logger>
+		<error-handler ref="error-handler" />
+	
+</flow>
+	</mule>

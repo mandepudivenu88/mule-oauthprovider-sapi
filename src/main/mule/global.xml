@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns:validation="http://www.mulesoft.org/schema/mule/validation" xmlns:error-handler-plugin="http://www.mulesoft.org/schema/mule/error-handler-plugin"
+      xmlns:json-logger="http://www.mulesoft.org/schema/mule/json-logger"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:oauth2-provider="http://www.mulesoft.org/schema/mule/oauth2-provider"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:spring="http://www.mulesoft.org/schema/mule/spring" xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:agw-client-store="http://www.mulesoft.org/schema/mule/agw-client-store" xsi:schemaLocation="
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd 
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/agw-client-store http://www.mulesoft.org/schema/mule/agw-client-store/current/mule-agw-client-store.xsd
+        http://www.mulesoft.org/schema/mule/spring http://www.mulesoft.org/schema/mule/spring/current/mule-spring.xsd
+        http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+http://www.mulesoft.org/schema/mule/oauth2-provider http://www.mulesoft.org/schema/mule/oauth2-provider/current/mule-oauth2-provider.xsd
+http://www.mulesoft.org/schema/mule/json-logger http://www.mulesoft.org/schema/mule/json-logger/current/mule-json-logger.xsd
+http://www.mulesoft.org/schema/mule/error-handler-plugin http://www.mulesoft.org/schema/mule/error-handler-plugin/current/mule-error-handler-plugin.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+
+	<http:listener-config name="HTTP_LISTENER_CONFIG">
+		<http:listener-connection host="${http.private.host}" port="${http.private.port}"/>
+	</http:listener-config>
+    <spring:config name="springConfig" files="external-oauth-provider-common-config-beans.xml"/>
+
+<!--     <os:config name="agwConfig">
+        <agw-client-store:connection/>
+    </os:config> -->
+
+    <os:object-store name="clientObjectStore" persistent="true" config-ref="agwConfig"/>
+    <os:object-store name="tokenObjectStore"
+                     entryTtl="${OAuth2.providerConfig.tokenttl}" config-ref="agwConfig"/>
+
+	<spring:security-manager doc:name="Spring Security manager" doc:id="f43d8908-4f0c-4b82-b076-1bd9cf869760" >
+		<spring:delegate-security-provider name="clientSecurityProvider" delegate-ref="clientAuthenticationManager"/>
+	</spring:security-manager>
+	<configuration-properties doc:name="Configuration properties" doc:id="b239853a-d41b-42b7-8ec8-353d52a689d8" file="common.yaml" />
+	<spring:security-manager doc:name="Spring Security manager" doc:id="b5be11b1-685d-4c4c-815e-0599fd6053b3" >
+		<spring:delegate-security-provider name="resourceOwnerSecurityProvider" delegate-ref="resourceOwnerAuthenticationManager" />
+	</spring:security-manager>
+	<os:config name="agwConfig" doc:name="agwConfig" doc:id="7acbc1d4-8cab-4055-997c-179d5c12256d" />
+	<json-logger:config name="JSON_Logger_Config" doc:name="JSON Logger Config" doc:id="768cf245-47f7-4c72-950e-d95275145eae" disabledFields="${json.logger.disabledFields}" applicationName="${api.name}" applicationVersion="${api.version}"/>
+	<error-handler-plugin:config name="Error_Handler_Plugin_Config" doc:name="Error Handler Plugin Config" doc:id="8bdee53a-a8e6-406c-b375-5a661c46b7d2" cloudHubEnv="#[Mule::p('mule.env')]"/>
+	<json-logger:config name="JSON_Logger_ConfigDebug" doc:name="JSON Logger Config" doc:id="dd5ba339-a8dc-438f-9a78-6c908ccfb2ef" disabledFields="${json.logger.debug.disabledFields}" applicationName="${api.name}" applicationVersion="${api.version}"/>
+	<validation:config name="Validation_Config" doc:name="Validation Config" doc:id="f60a38b5-4bd6-4dae-9513-af155119ab74" />
+	<oauth2-provider:config name="OAUTH_PROVIDER_CONFIG" doc:name="OAuth2 Provider Config" doc:id="e2230d5c-b244-4452-baba-65ba5834fb71" listenerConfig="HTTP_LISTENER_CONFIG" clientStore="clientObjectStore" supportedGrantTypes="${OAuth2.providerConfig.supportedGrantTypes}" scopes="${OAuth2.providerConfig.scopes}" defaultScopes="${OAuth2.providerConfig.scopes}" resourceOwnerSecurityProvider="resourceOwnerSecurityProvider" clientSecurityProvider="clientSecurityProvider">
+		<oauth2-provider:client-validation-rate-limiter >
+			<oauth2-provider:period-rate-limiter duration="${OAuth2.providerConfig.clientValidation.duration}" maximumFailureCount="${OAuth2.providerConfig.clientValidation.maxFailureCount}" />
+		</oauth2-provider:client-validation-rate-limiter>
+		<oauth2-provider:token-config path="${OAuth2.token.listenerPath}" tokenStore="tokenObjectStore" tokenTtl="${OAuth2.providerConfig.tokenttl}" />
+</oauth2-provider:config>
+	<configuration doc:name="Configuration" doc:id="e25cd31f-cd82-4125-b453-2626d9e9a205" defaultErrorHandler-ref="error-handler" />
+	<api-gateway:autodiscovery apiId="${api.autoDiscoveryId}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="aa6b3db6-7a4f-4717-a9e3-98f1fee0d9ae" flowRef="api-main" />
+</mule>
